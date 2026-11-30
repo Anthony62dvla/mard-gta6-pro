@@ -90,3 +90,26 @@ test('admin gifting', async () => {
   const cross = await fetch(base + '/api/admin/gift', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: '{"email":"x@y.co"}' });
   assert.equal(cross.status, 403);
 });
+
+test('admin delete account keeps anonymous payment record', async () => {
+  const boss = jar(), victim = jar();
+  await boss('/api/login', { email: 'boss@example.co.uk', password: 'password123' });
+  await victim('/api/signup', { email: 'gone@example.co.uk', password: 'password123', adult: true });
+  const uid = db.prepare('SELECT id FROM users WHERE email = ?').get('gone@example.co.uk').id;
+  await hook({ id: 'cs_del', payment_status: 'paid', payment_intent: 'pi_del', amount_total: 399, currency: 'gbp', metadata: { user_id: String(uid) } }, 'checkout.session.completed');
+  await boss('/api/admin/gift', { email: 'gone@example.co.uk' });
+  assert.equal((await boss('/api/admin/delete', { email: 'gone@example.co.uk', confirm: 'wrong@example.co.uk' })).status, 400);
+  const d = await boss('/api/admin/delete', { email: 'gone@example.co.uk', confirm: 'GONE@example.co.uk' });
+  assert.equal(d.status, 200);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM users WHERE email = ?').get('gone@example.co.uk').n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM gifts WHERE email = ?').get('gone@example.co.uk').n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM sessions WHERE user_id = ?').get(uid).n, 0);
+  assert.equal(db.prepare("SELECT amount FROM payment_records WHERE checkout_id = 'cs_del'").get().amount, 399);
+  assert.equal((await victim('/api/me')).body.user, null, 'deleted user signed out');
+  assert.equal((await boss('/api/admin/delete', { email: 'gone@example.co.uk', confirm: 'gone@example.co.uk' })).status, 404);
+  // Re-sign-up starts fresh with no Pro.
+  const again = await jar()('/api/signup', { email: 'gone@example.co.uk', password: 'password123', adult: true });
+  assert.equal(again.body.user.pro, false);
+  // Non-admin cannot delete.
+  assert.equal((await victim('/api/admin/delete', { email: 'boss@example.co.uk', confirm: 'boss@example.co.uk' })).status, 404);
+});

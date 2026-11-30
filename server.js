@@ -69,6 +69,15 @@ CREATE TABLE IF NOT EXISTS gifts (
   revoked_by TEXT
 );
 CREATE INDEX IF NOT EXISTS gifts_email ON gifts(email);
+CREATE TABLE IF NOT EXISTS payment_records (
+  checkout_id TEXT PRIMARY KEY,
+  payment_intent TEXT,
+  amount INTEGER,
+  currency TEXT,
+  status TEXT,
+  created TEXT,
+  account_deleted TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS consents (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -406,6 +415,35 @@ app.post('/api/admin/revoke', sameOrigin, needAdmin, (req, res) => {
   const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
   const pro = u ? refreshPro(u.id) : false;
   res.json({ ok: true, message: pro ? 'Gift removed. They keep Pro because they also paid for it.' : 'Gift removed. They no longer have Pro.', user: userSummary(email) });
+});
+
+// Delete an account. Payment records are kept without the email, as tax law requires.
+app.post('/api/admin/delete', sameOrigin, needAdmin, (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const confirm = String((req.body && req.body.confirm) || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (confirm !== email) return res.status(400).json({ error: 'Type the email address exactly to confirm.' });
+  const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  const giftCount = db.prepare('SELECT COUNT(*) AS n FROM gifts WHERE email = ?').get(email).n;
+  if (!u && !giftCount) return res.status(404).json({ error: 'There is no account or gift for this email.' });
+  const t = now();
+  db.exec('BEGIN');
+  try {
+    if (u) {
+      db.prepare(`INSERT OR REPLACE INTO payment_records (checkout_id, payment_intent, amount, currency, status, created, account_deleted)
+        SELECT checkout_id, payment_intent, amount, currency, status, created, ? FROM payments WHERE user_id = ? AND status != 'started'`).run(t, u.id);
+      db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+    }
+    db.prepare('DELETE FROM gifts WHERE email = ?').run(email);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    console.error('Delete failed', e);
+    return res.status(500).json({ error: 'Could not delete the account. Nothing was changed.' });
+  }
+  const self = req.user.email === email;
+  if (self) clearSessionCookie(res);
+  res.json({ ok: true, self, message: (u ? 'Account deleted' : 'Gift deleted') + (self ? '. That was your own account, so you are now signed out.' : '.') });
 });
 
 app.get(['/admin', '/admin/'], (req, res) => {

@@ -33,6 +33,8 @@ button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius
 .go{background:var(--pink);color:#fff}
 .sec{background:none;border:2px solid var(--line);color:var(--ink)}
 .rev{background:none;border:2px solid var(--bad);color:var(--bad);min-height:36px;padding:0 12px}
+.del{background:var(--bad);color:#fff}
+.danger{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid #ffc53d;outline-offset:2px}
 .msg{min-height:24px;font-weight:700;margin:0}
@@ -113,7 +115,8 @@ function showAcct(u){
   const pro=u.pro?'<span class="pill p-on">Pro</span>':(active?'<span class="pill p-wait">Pro on sign-up</span>':'<span class="pill p-off">Free</span>');
   const how=u.paid&&active?'Paid and gifted':u.paid?'Paid':active?'Gifted':'Not Pro';
   $('acBody').innerHTML='<dl><dt>Email</dt><dd>'+esc(u.email)+'</dd><dt>Account</dt><dd>'+(u.account?'Signed up '+esc(day(u.joined)):'No account yet')+'</dd><dt>Status</dt><dd>'+pro+'</dd><dt>Pro from</dt><dd>'+esc(how)+'</dd>'+(u.account?'<dt>Devices</dt><dd>'+esc(u.devices)+' signed in</dd>':'')+'</dl>'+
-    (active?'<div class="row" style="margin-top:14px"><button class="rev" type="button" data-rev="'+esc(u.email)+'">Remove gift</button></div>':'');
+    (active?'<div class="row" style="margin-top:14px"><button class="rev" type="button" data-rev="'+esc(u.email)+'">Remove gift</button></div>':'')+
+    ((u.account||u.gifts.length)?'<div class="danger"><button class="rev" type="button" id="dShow">Delete '+(u.account?'account':'gifts')+'</button><div id="dBox" hidden><label for="dIn">Type <b>'+esc(u.email)+'</b> to confirm. This cannot be undone.<input type="email" id="dIn" autocomplete="off"></label><div class="row"><button class="del" type="button" id="dGo" data-email="'+esc(u.email)+'">Delete permanently</button></div></div></div>':'');
 }
 async function load(){
   const j=await api('/api/admin/overview');
@@ -135,6 +138,17 @@ $('gf').addEventListener('submit',async e=>{
   b.disabled=false;
 });
 $('lb').addEventListener('click',lookup);
+$('acct').addEventListener('click',async e=>{
+  if(e.target.id==='dShow'){$('dBox').hidden=false;$('dIn').focus();return}
+  if(e.target.id!=='dGo')return;
+  const b=e.target;b.disabled=true;
+  try{
+    const j=await api('/api/admin/delete',{email:b.dataset.email,confirm:$('dIn').value});
+    say(j.message,true);$('acBody').hidden=true;$('acEmpty').hidden=false;
+    if(j.self){setTimeout(()=>{location.href='/'},1500);return}
+    await load();
+  }catch(x){say(x.message);b.disabled=false}
+});
 let armed=null;
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-rev]');if(!b)return;
