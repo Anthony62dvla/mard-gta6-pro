@@ -261,6 +261,8 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '
 });
 
 app.use(express.json({ limit: '20kb' }));
+// Account and admin answers must never be cached by browsers or proxies.
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 app.use(loadUser);
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
