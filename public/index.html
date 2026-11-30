@@ -282,6 +282,7 @@ footer a{color:var(--teal)}
 <div id="acIn" hidden>
 <p>Signed in as <b id="acEm"></b></p>
 <p class="meta" id="acPro"></p>
+<p id="acAdmin" hidden><a href="/admin">Open the admin page</a></p>
 <button class="btn buy" id="acLogout" type="button">Sign out</button>
 </div>
 </div>
@@ -488,6 +489,7 @@ function renderBuy(){
 function renderAcct(){
   $('bAcct').textContent=me?me.email:'Sign in';
   $('acOut').hidden=!!me;$('acIn').hidden=!me;
+  $('acAdmin').hidden=!(me&&me.admin);
   if(me){$('acEm').textContent=me.email;$('acPro').textContent=me.pro?'You have Pro. Your progress is saved to this account on up to '+cfg.maxDevices+' devices.':'You are on the free version.'}
 }
 let lastFocus=null,openId=null;

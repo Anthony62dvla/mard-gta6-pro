@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY server.js ./
 COPY public ./public
+COPY views ./views
 RUN mkdir -p /data && chown -R node:node /data /app
 USER node
 EXPOSE 3000

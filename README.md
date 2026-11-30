@@ -20,8 +20,13 @@ An unofficial GTA 6 companion web app: all 61 Story Mode cheats, a D-pad input h
 | `PRICE_LABEL` | `£3.99` | Price shown in the app. Must match the Stripe price. |
 | `WAS_LABEL` | `£3.99` | Optional crossed-out price for a launch offer. |
 | `MAX_DEVICES` | `3` | Devices per account. |
+| `ADMIN_EMAILS` | `you@laneai.co.uk` | Accounts allowed to use `/admin` to gift Pro. Comma-separated. |
 
 Without the Stripe variables, the app runs normally and shows "Payments open soon".
+
+## Admin
+
+Sign in with an account listed in `ADMIN_EMAILS`, then open `/admin`. You can gift Pro to any email address (it switches on when they sign up if they have no account yet), look up accounts and remove gifts. Every gift records which admin made it.
 
 ## Coolify
 

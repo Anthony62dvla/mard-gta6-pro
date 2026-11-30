@@ -16,6 +16,7 @@ const CFG = {
   priceLabel: process.env.PRICE_LABEL || '£3.99',
   wasLabel: process.env.WAS_LABEL || '',
   maxDevices: Number(process.env.MAX_DEVICES || 3),
+  adminEmails: (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
 };
 const SECURE = CFG.appUrl.startsWith('https://');
 const COOKIE = 'mard_s';
@@ -56,6 +57,18 @@ CREATE TABLE IF NOT EXISTS payments (
   status TEXT NOT NULL,
   created TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS gifts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  note TEXT,
+  by_admin TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created TEXT NOT NULL,
+  claimed TEXT,
+  revoked TEXT,
+  revoked_by TEXT
+);
+CREATE INDEX IF NOT EXISTS gifts_email ON gifts(email);
 CREATE TABLE IF NOT EXISTS consents (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -189,7 +202,17 @@ function revokeByPaymentIntent(paymentIntent) {
   const row = db.prepare('SELECT user_id FROM payments WHERE payment_intent = ?').get(paymentIntent);
   if (!row) return;
   db.prepare('UPDATE payments SET status = ? WHERE payment_intent = ?').run('refunded', paymentIntent);
-  db.prepare('UPDATE users SET pro = 0 WHERE id = ?').run(row.user_id);
+  refreshPro(row.user_id);
+}
+// A user has Pro if they have a paid payment or an active gift.
+function refreshPro(userId) {
+  const u = db.prepare('SELECT email FROM users WHERE id = ?').get(userId);
+  if (!u) return false;
+  const paid = db.prepare("SELECT 1 FROM payments WHERE user_id = ? AND status = 'paid'").get(userId);
+  const gift = db.prepare("SELECT 1 FROM gifts WHERE email = ? AND status = 'active'").get(u.email);
+  const pro = paid || gift ? 1 : 0;
+  db.prepare('UPDATE users SET pro = ?, pro_at = CASE WHEN ? = 1 THEN COALESCE(pro_at, ?) ELSE pro_at END WHERE id = ?').run(pro, pro, now(), userId);
+  return !!pro;
 }
 
 const app = express();
@@ -247,7 +270,7 @@ app.get('/api/config', (req, res) => {
 });
 
 app.get('/api/me', (req, res) => {
-  res.json({ user: req.user ? { email: req.user.email, pro: req.user.pro } : null });
+  res.json({ user: req.user ? { email: req.user.email, pro: req.user.pro, admin: CFG.adminEmails.includes(req.user.email) } : null });
 });
 
 app.post('/api/signup', sameOrigin, (req, res) => {
@@ -261,8 +284,10 @@ app.post('/api/signup', sameOrigin, (req, res) => {
   const info = db.prepare('INSERT INTO users (email, pass, created) VALUES (?, ?, ?)').run(c.email, hashPassword(c.password), now());
   const id = Number(info.lastInsertRowid);
   db.prepare('INSERT INTO progress (user_id, updated) VALUES (?, ?)').run(id, now());
+  db.prepare("UPDATE gifts SET claimed = ? WHERE email = ? AND status = 'active' AND claimed IS NULL").run(now(), c.email);
+  const pro = refreshPro(id);
   startSession(res, id);
-  res.status(201).json({ user: { email: c.email, pro: false } });
+  res.status(201).json({ user: { email: c.email, pro, admin: CFG.adminEmails.includes(c.email) } });
 });
 
 app.post('/api/login', sameOrigin, (req, res) => {
@@ -275,7 +300,7 @@ app.post('/api/login', sameOrigin, (req, res) => {
   const ok = checkPassword(c.password, u ? u.pass : DUMMY_HASH);
   if (!u || !ok) return res.status(401).json({ error: 'Email or password is not right.' });
   startSession(res, u.id);
-  res.json({ user: { email: u.email, pro: !!u.pro } });
+  res.json({ user: { email: u.email, pro: !!u.pro, admin: CFG.adminEmails.includes(u.email) } });
 });
 
 app.post('/api/logout', sameOrigin, (req, res) => {
@@ -323,6 +348,70 @@ app.post('/api/checkout', sameOrigin, needUser, async (req, res) => {
     console.error('Checkout failed', e.message);
     res.status(502).json({ error: 'We could not start the payment. Please try again.' });
   }
+});
+
+// ---- Admin: only signed-in accounts listed in ADMIN_EMAILS. Others get a plain 404.
+function needAdmin(req, res, next) {
+  if (req.user && CFG.adminEmails.includes(req.user.email)) return next();
+  res.status(404).json({ error: 'Not found.' });
+}
+function userSummary(email) {
+  const u = db.prepare('SELECT id, email, pro, pro_at, created FROM users WHERE email = ?').get(email);
+  const gifts = db.prepare('SELECT id, note, by_admin, status, created, claimed, revoked FROM gifts WHERE email = ? ORDER BY id DESC').all(email);
+  if (!u) return { email, account: false, pro: false, paid: false, gifts };
+  const paid = !!db.prepare("SELECT 1 FROM payments WHERE user_id = ? AND status = 'paid'").get(u.id);
+  const devices = db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?').get(u.id).n;
+  return { email, account: true, pro: !!u.pro, paid, joined: u.created, devices, gifts };
+}
+
+app.get('/api/admin/overview', needAdmin, (req, res) => {
+  const one = (sql) => db.prepare(sql).get().n;
+  res.json({
+    totals: {
+      accounts: one('SELECT COUNT(*) AS n FROM users'),
+      pro: one('SELECT COUNT(*) AS n FROM users WHERE pro = 1'),
+      paid: one("SELECT COUNT(DISTINCT user_id) AS n FROM payments WHERE status = 'paid'"),
+      gifted: one("SELECT COUNT(*) AS n FROM gifts WHERE status = 'active'"),
+      waiting: one("SELECT COUNT(*) AS n FROM gifts g WHERE status = 'active' AND NOT EXISTS (SELECT 1 FROM users u WHERE u.email = g.email)"),
+    },
+    gifts: db.prepare(`SELECT g.id, g.email, g.note, g.by_admin, g.status, g.created, g.revoked,
+      EXISTS (SELECT 1 FROM users u WHERE u.email = g.email) AS has_account FROM gifts g ORDER BY g.id DESC LIMIT 200`).all()
+      .map((g) => ({ ...g, has_account: !!g.has_account })),
+  });
+});
+
+app.get('/api/admin/user', needAdmin, (req, res) => {
+  const email = String(req.query.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  res.json(userSummary(email));
+});
+
+app.post('/api/admin/gift', sameOrigin, needAdmin, (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const note = String((req.body && req.body.note) || '').trim().slice(0, 200);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  if (db.prepare("SELECT 1 FROM gifts WHERE email = ? AND status = 'active'").get(email)) {
+    return res.status(409).json({ error: 'This email already has an active gift.' });
+  }
+  const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  db.prepare('INSERT INTO gifts (email, note, by_admin, status, created, claimed) VALUES (?, ?, ?, ?, ?, ?)').run(email, note || null, req.user.email, 'active', now(), u ? now() : null);
+  if (u) refreshPro(u.id);
+  res.status(201).json({ ok: true, message: u ? 'Pro gifted. It is active on their account now.' : 'Pro gifted. It will switch on as soon as they create an account with this email.', user: userSummary(email) });
+});
+
+app.post('/api/admin/revoke', sameOrigin, needAdmin, (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const info = db.prepare("UPDATE gifts SET status = 'revoked', revoked = ?, revoked_by = ? WHERE email = ? AND status = 'active'").run(now(), req.user.email, email);
+  if (!info.changes) return res.status(404).json({ error: 'There is no active gift for this email.' });
+  const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  const pro = u ? refreshPro(u.id) : false;
+  res.json({ ok: true, message: pro ? 'Gift removed. They keep Pro because they also paid for it.' : 'Gift removed. They no longer have Pro.', user: userSummary(email) });
+});
+
+app.get(['/admin', '/admin/'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(__dirname, 'views', 'admin.html'));
 });
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '5m' }));
