@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAR-D GTA6 Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a game companion, bright but tidy and easy to use mid-play
+   IDEA a beach-town arcade cheat card: flamingo pink, sea teal, sunshine yellow
+   PICTURE a large controller D-pad that lights each step of the chosen code and can be tapped to practise
+   COLOUR white or night-sea ground, flamingo band, teal support, sunshine accent
+   TYPE Shrikhand display + Figtree text
+   LAYOUT laptop: pink band with D-pad left, cheat and steps right; phone: title, D-pad, steps, then vault */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a20);--ink:light-dark(#14202a,#eef6f7);--mute:light-dark(#4d5d66,#a9bcc2);--band:light-dark(#d81f5a,#4a0c24);--teal:light-dark(#007f82,#3fd0cf);--sun:#ffc53d;--card:light-dark(#f4fbfb,#11272e);--line:light-dark(#d5e6e7,#23424a);--bad:#ff5a36}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:8px}
+h3{margin:0;font-size:18px;line-height:1.2}
+p{margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-bottom:24px}
+.top p{color:#ffe3ec;max-width:46ch}
+.seg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:#a0103f}
+.helper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.fig{position:relative;min-height:340px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.arm,.pill{cursor:pointer}
+.arm .face,.pill .face{fill:#24363f;transition:fill .12s}
+.arm.next .face,.pill.next .face{fill:#3b5560}
+.arm.lit .face,.pill.lit .face{fill:var(--sun)}
+.arm.lit .arw{fill:#14202a}
+.arm.ok .face,.pill.ok .face{fill:#3fd0cf}
+.arm.bad .face,.pill.bad .face{fill:var(--bad)}
+.arw{fill:#e8f4f5}
+.pill text{fill:#e8f4f5;font:800 15px Figtree,sans-serif}
+.pill.lit text{fill:#14202a}
+.info{display:grid;gap:14px}
+.info .cat{display:inline-block;background:rgba(0,0,0,.22);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;justify-self:start}
+.info h2{font-size:clamp(30px,4vw,44px)}
+.info .eff{font-size:17px;color:#ffe3ec}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps span{display:grid;place-items:center;min-width:42px;height:42px;padding:0 8px;border-radius:10px;background:rgba(0,0,0,.25);font-weight:800;font-size:20px;white-space:nowrap}
+.steps span.sh{font-size:14px}
+.steps span.done{background:#3fd0cf;color:#06292b}
+.steps span.now{background:var(--sun);color:#14202a}
+.hide .steps span:not(.done){color:transparent}
+.how{font-size:15px;color:#ffe3ec}
+.msg{min-height:26px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid #fff;background:#fff;color:#a0103f;font-weight:800}
+.btn.ghost{background:none;color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+.hero .chk input{accent-color:var(--sun)}
+.src{font-size:14px;color:#ffe3ec}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:16px 0}
+.tools input[type=search]{width:100%;min-height:46px;font-size:16px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.card.is-un{border-color:var(--teal)}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tag{font-size:13px;font-weight:600;color:var(--teal);white-space:nowrap}
+.code{display:flex;flex-wrap:wrap;gap:4px}
+.k{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:800}
+.req{font-size:15px;color:var(--mute)}
+.warn{font-size:14px;background:color-mix(in srgb,var(--sun) 30%,transparent);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.warn .k{width:24px;height:24px;font-size:13px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.star{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:20px}
+.star[aria-pressed=true]{color:#d99a00;border-color:#d99a00}
+.go{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:800}
+.meta{font-size:13px;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
+.alt{background:var(--card)}
+.track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,48px)}
+.big{font-family:Shrikhand,Georgia,serif;font-size:clamp(56px,9vw,88px);line-height:1;color:var(--teal)}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:999px}
+.rows{display:grid;gap:12px}
+.r{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:12px;align-items:center}
+.r b{font-weight:600}
+.r span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.quick{margin-top:20px;display:grid;gap:8px}
+.quick button{justify-self:start;border:0;background:none;color:var(--teal);font-weight:700;padding:6px 0;text-align:left;min-height:36px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.rules div{border-top:4px solid var(--band);padding-top:12px}
+.rules p{color:var(--mute);font-size:15px}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.pt{font-size:12px;font-weight:800;background:var(--sun);color:#14202a;border-radius:6px;padding:1px 6px}
+.is-pro .pt,.is-pro #bPro{display:none}
+.chk.locked{opacity:.75;cursor:pointer}
+.trackb{min-height:44px;padding:0 12px;border-radius:12px;border:1px dashed var(--teal);background:none;color:var(--teal);font-weight:700}
+.ad{margin-top:20px;padding:22px;border-radius:12px;background:repeating-linear-gradient(45deg,var(--card),var(--card) 10px,var(--line) 10px,var(--line) 20px);color:var(--mute);text-align:center;font-size:14px}
+.is-pro .ad{display:none}
+.lockw{position:relative}
+.lock{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:16px}
+.lock>div{background:var(--bg);border:2px solid var(--teal);border-radius:16px;padding:20px;max-width:380px;display:grid;gap:10px;text-align:center;justify-items:center}
+.lock p{color:var(--mute);font-size:15px}
+#trWrap.blur{filter:blur(5px);pointer-events:none;user-select:none}
+.is-pro .lock{display:none}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,20,26,.6);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.sheet[hidden]{display:none}
+.panel{position:relative;background:var(--bg);color:var(--ink);border-radius:20px;padding:24px;max-width:440px;width:100%;display:grid;gap:10px;border-top:8px solid var(--band)}
+.panel h3{margin-top:6px}
+.panel ul{margin:0;padding-left:20px}
+.panel .soon{color:var(--mute)}
+.price{font-family:Shrikhand,Georgia,serif;font-size:44px;line-height:1;color:var(--band)}
+.price s{font-family:Figtree,sans-serif;font-size:20px;color:var(--mute)}
+.buy{background:var(--band);border-color:var(--band);color:#fff;width:100%;margin-top:6px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-size:24px}
+.lnk{border:0;background:none;color:var(--teal);font-weight:700;min-height:40px}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.arm.next{transform-box:fill-box;transform-origin:center;animation:pulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.arm.next{animation:none}}
+@media(max-width:720px){.helper,.track{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){.r{grid-template-columns:7.5em minmax(0,1fr) 4em}.tools{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+<div class="top">
+<div><h1>MAR-D GTA6 Pro</h1><p>An unofficial GTA 6 companion. Pick a cheat, follow the lit buttons, or tap the D-pad to practise the code. Amounts are in-game dollars, as shown in GTA 6.</p></div>
+<div class="row">
+<div class="seg" role="group" aria-label="Console">
+<button id="pPs" type="button" aria-pressed="true">PS5</button>
+<button id="pXb" type="button" aria-pressed="false">Xbox</button>
+</div>
+<button class="btn" id="bPro" type="button" data-pro>Go Pro</button>
+</div>
+</div>
+<div class="helper" id="helper">
+<div class="fig">
+<svg viewBox="0 0 300 310" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Controller D-pad">
+<defs><radialGradient id="plate" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>
+<g class="pill" data-d="S" tabindex="0" role="button" aria-label="Shoulder buttons">
+<rect x="34" y="12" width="96" height="36" rx="18" fill="#000" opacity=".25" transform="translate(0 4)"/>
+<rect class="face" x="34" y="12" width="96" height="36" rx="18"/>
+<text id="tL" x="82" y="35" text-anchor="middle">L1 hold</text>
+</g>
+<g class="pill" data-d="S" tabindex="-1">
+<rect x="170" y="12" width="96" height="36" rx="18" fill="#000" opacity=".25" transform="translate(0 4)"/>
+<rect class="face" x="170" y="12" width="96" height="36" rx="18"/>
+<text id="tR" x="218" y="35" text-anchor="middle">R1 press</text>
+</g>
+<circle cx="150" cy="182" r="118" fill="#000" opacity=".2" transform="translate(0 6)"/>
+<circle cx="150" cy="182" r="118" fill="#7a0f33"/>
+<circle cx="150" cy="182" r="118" fill="url(#plate)"/>
+<rect x="114" y="146" width="72" height="72" fill="#24363f"/>
+<g class="arm" data-d="U" tabindex="0" role="button" aria-label="Up"><rect class="face" x="114" y="76" width="72" height="74" rx="10"/><path class="arw" d="M150 96l18 24h-36z"/></g>
+<g class="arm" data-d="D" tabindex="0" role="button" aria-label="Down"><rect class="face" x="114" y="214" width="72" height="74" rx="10"/><path class="arw" d="M150 268l18-24h-36z"/></g>
+<g class="arm" data-d="L" tabindex="0" role="button" aria-label="Left"><rect class="face" x="44" y="146" width="74" height="72" rx="10"/><path class="arw" d="M64 182l24-18v36z"/></g>
+<g class="arm" data-d="R" tabindex="0" role="button" aria-label="Right"><rect class="face" x="182" y="146" width="74" height="72" rx="10"/><path class="arw" d="M236 182l-24-18v36z"/></g>
+<circle cx="150" cy="182" r="14" fill="#1a2a31"/>
+</svg>
+</div>
+<div class="info">
+<span class="cat" id="hCat">Money</span>
+<h2 id="hName">Get $250,000</h2>
+<p class="eff" id="hEff"></p>
+<div class="steps" id="hSteps" aria-live="polite"></div>
+<p class="msg" id="hMsg" role="status"></p>
+<div class="row">
+<button class="btn" id="bShow" type="button">Show me</button>
+<button class="btn ghost" id="bRestart" type="button">Start again</button>
+<label class="chk" id="hHideL"><input type="checkbox" id="hHide"> Memory test <span class="pt">Pro</span></label>
+</div>
+<p class="how" id="hHow"></p>
+<p class="src" id="hReq"></p>
+</div>
+</div>
+</div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#vault">Cheat vault</a><a href="#tracker">Unlock tracker</a><a href="#rules">Before you cheat</a></nav>
+<main>
+<section class="band" id="vault">
+<div class="wrap">
+<h2>Cheat vault</h2>
+<p class="meta">All 61 Story Mode cheats. Tick the ones you have unlocked and star your favourites; they rise to the top.</p>
+<div class="tools">
+<input type="search" id="q" placeholder="Search by name, effect or challenge" aria-label="Search cheats">
+<label class="chk" id="onlyL"><input type="checkbox" id="only"> Unlocked only <span class="pt">Pro</span></label>
+</div>
+<div class="chips" id="cats" role="group" aria-label="Category"></div>
+<div class="grid" id="list"></div>
+<div class="ad" id="ad">Advert space in the free version. Pro removes adverts.</div>
+</div>
+</section>
+<section class="band alt" id="tracker">
+<div class="lockw">
+<div class="lock" id="trLock"><div><h3>The unlock tracker is part of Pro</h3><p>Tick off cheats as you earn them, see progress by category and find quick wins.</p><button class="go" type="button" data-pro>See Pro, £3.99 one-off</button></div></div>
+<div class="wrap track" id="trWrap">
+<div>
+<h2>Unlock tracker</h2>
+<div class="big" id="tBig">0/61</div>
+<p class="meta" id="tSample"></p>
+<div class="row" style="margin-top:12px"><button class="go" id="bReset" type="button">Reset progress</button></div>
+<div class="quick" id="quick"></div>
+</div>
+<div class="rows" id="tRows"></div>
+</div>
+</div>
+</section>
+<section class="band" id="rules">
+<div class="wrap">
+<h2>Before you cheat</h2>
+<div class="rules">
+<div><h3>Finish the story first</h3><p>Guides agree cheats open up after the main story. Many also need a challenge, shown under each cheat.</p></div>
+<div><h3>Save before you start</h3><p>Once a cheat is active you cannot save, so money from the $250,000 cheat will not carry into a normal save.</p></div>
+<div><h3>Trophies switch off</h3><p>Trophies and achievements stop for the rest of that session. Keep a separate save for cheating.</p></div>
+<div><h3>Story Mode only</h3><p>Cheats do nothing in GTA Online. Effects clear when you reload, so enter them again each time.</p></div>
+<div><h3>Ignore phone numbers</h3><p>Lists of 1-999 phone numbers are GTA 5 cheats with a new label. They do not work in GTA 6.</p></div>
+<div><h3>If a code fails</h3><p>Check you are in Story Mode and the cheat is unlocked, then enter it again slowly.</p></div>
+<div><h3>Money is in dollars</h3><p>GTA 6 is set in a fictional Florida, so every amount in the game, and in this app, is in-game dollars, even on UK consoles. None of it is real money.</p></div>
+<div><h3>Rated PEGI 18</h3><p>GTA 6 is for adults. Parents can use console family settings to control access to 18-rated games.</p></div>
+</div>
+</div>
+</section>
+</main>
+<footer class="band"><div class="wrap">MAR-D GTA6 Pro prototype by LaneAI, made in the UK. GTA 6 is rated PEGI 18. Not affiliated with or endorsed by Rockstar Games or Take-Two. Codes collected from published player guides on 30 November 2026; three codes differ between guides and are marked, so check those in game. Progress is saved in this browser only.</div></footer>
+<div class="sheet" id="sheet" hidden>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT">
+<button class="x" id="shX" type="button" aria-label="Close">×</button>
+<h2 id="shT">Unlock Pro</h2>
+<p class="price"><span>£2.49</span> <s>£3.99</s></p>
+<p class="meta">Launch offer for the first month, then £3.99. One payment, yours for good. No subscription. Prices include VAT.</p>
+<h3>Included now</h3>
+<ul><li>Unlock tracker with progress for each category</li><li>Tick off cheats and filter to the ones you have</li><li>Memory test for learning codes by heart</li><li>No adverts</li></ul>
+<h3>Coming to Pro</h3>
+<ul class="soon"><li>Mission checklist</li><li>Collectibles tracker</li><li>Sync between your phones</li></ul>
+<button class="btn buy" id="bBuy" type="button">Unlock Pro for £2.49</button>
+<p class="meta">Demo only: no payment is taken here. In the app store version this button opens Apple or Google checkout.</p>
+<button class="lnk" id="bFree" type="button" hidden>Switch back to the free version</button>
+</div>
+</div>
+<script>
+{
+const A={U:'↑',D:'↓',L:'←',R:'→'};
+const C=[
+['All Explosive Weapons','Weapons','Every explosive weapon with full ammo','RULURULUL','Throw 100 grenades',1],
+['Attack Force','Combat','Gunfire and melee hits send targets flying','DULLRDDUD','Story',1],
+['Body Armor','Player','Gives body armour','DULUUUUUDD','Story + 100 workouts',1],
+['Bubblegum','Visual','Purple and yellow tint with sparkles','DDURRULLDD','Collect all 24 Vice City Flamingos cards',1],
+['Cataclysm','Visual','Covers the world in thick smoke',"DDURRULLRR","Story + discover Martha's Vamos in the Progress menu",1],
+['Cycle Weather','Time & Weather','Switches to the next weather','DRUDRUR','Story + reveal the entire map',0,'DRUDRURR'],
+['Dark Mirror','Visual','Flips the view upside down and darkens it','DDURRULLRL','Story + earn $500,000 selling vehicles',1],
+['Dollhouse','Visual','Bright colour filter, narrower picture','DDURRULLDR','Story + spend eight hours with your partner',1],
+['Drunk','Player','Makes you and your partner drunk','ULRUULRULR','Story + spend $2,500 on alcohol',2],
+['Exploding Balls','Combat','Sports balls explode on impact','DULLRDDUR','Story + 20 explosive hits on enemies',1],
+['Exploding Bottles','Combat','Damaged bottles blow up','DULLRDDUL','Throw 100 Molotovs',1],
+['Explosive Shotgun','Weapons','Shortstraw shotgun with explosive rounds','DURDLDURDL','Damage 100 enemies with explosions',1],
+['Faded Glory','Visual','Colour CRT television filter','DDURRULLLR','Story + rob 50 stores with your partner',1],
+['Fast Forward','Visual','Motion blur and faster clouds','DDURRULLDL','Meditate 50 times',1],
+['Fisheye','Visual','Fisheye lens view','DDURRULLLU','Catch 100 fish',1],
+['Get $250,000','Money','Adds $250,000 to your cash','URDLULDR','Story',2],
+['Golden Hour','Visual','Golden tint and widescreen frame','DDURRULLUU','Story + hold hands with your partner for 4 hours',1],
+['Hauners H-AT','Weapons','Equips the H-AT launcher','RULURULUU','Blow up 100 vehicles',1],
+['Hellscape','Visual','Red-orange tint and heat shimmer','DDURRULLLL','Steal 100 police vehicles',1],
+['Incendiary Ammo','Weapons','Shots set targets on fire','DURDLDURDD','Deal fire damage to 100 enemies',1],
+['Infinite Ammo','Weapons','Ammo never runs out','DURDLLUDDD','Story + 25 silver or better shooting range medals',2],
+['Max Ammo','Weapons','Refills all ammo','DURDLLUUDL','Story + 25 bronze or better shooting range medals',2],
+['Migraine','Visual','Blur and distortion','DDURRULLDU','Survive 6 minutes at a six-star wanted level',1],
+['Move Time Forward','Time & Weather','Moves the clock forward','DRUDRUU','Story + collect 10 watches',1],
+['Neon Jungle','Visual','Neon accents across the world','DDURRULLUL','Discover all 16 Girlypop vehicles',1],
+['No Fall Damage','Player','Prevents fall damage','DUUUUUUUD','Survive 20 falls from 40 feet',1],
+['No Reload','Weapons','Fire without reloading','DURDLLUDDU','Story + 25 gold shooting range medals',2],
+['Parachute','Player','Equips a parachute','RULURULUR','50 skydives or BASE jumps from 300+ feet',1],
+['Pause Time of Day','Time & Weather','Freezes the clock','DRUDRUL','Collect 20 watches',1],
+['Pinhole','Visual','Pinhole camera filter','DDURRULLUD','Story + 25 gang operations with your partner',1],
+['Pixel Art','Visual','Pixelated look','DDURRULLLD','Earn $250,000 selling collectibles',1],
+['Powdered Sugar','Visual','White filter with sparkling highlights','DDURRULLUR','Scan all space debris with WAiNK',1],
+['Raise Heat Level','Wanted & Heat','Raises heat across the map','LDRDUDU','Story + escape a three-star wanted level 25 times',2],
+['Raise Wanted Level','Wanted & Heat','Raises your wanted level','LDRDURU','Story + escape a three-star wanted level 50 times',0,'LDRDUURU'],
+['Repair Vehicle','Vehicles','Restores your vehicle to full condition','RDDRDRRD','Win 10 races at Gellhorn, Thrillbilly Mud Club and Boone Speedway',1],
+["Spawn '65 Vapid Dominator",'Vehicles',"Spawns the '65 Vapid Dominator",'LURDLRLR','Finish every fitness challenge',1],
+['Spawn Airboat 09','Vehicles','Spawns the Airboat 09','LURDLDUR','Finish 5 survival challenges',1],
+['Spawn Bravado Banshee','Vehicles','Spawns the Bravado Banshee','LURDLRUL','Finish every combat challenge',1],
+['Spawn Brimstone Golfer','Vehicles','Spawns the Brimstone Golfer','LURDLRUD','Finish every sports challenge',1],
+['Spawn Hauners P-996 Lazer','Vehicles','Spawns the P-996 Lazer jet','LURDLUUD','Finish every challenge',1],
+['Spawn Hauners Rhino Tank','Vehicles','Spawns the Rhino tank','LURDLRLU','Finish every survival challenge',1],
+['Spawn HVY Bulldozer','Vehicles','Spawns a bulldozer','LURDLRRD','Story + discover it in the Progress menu',1],
+['Spawn Inflatable Flamingo','Vehicles','Spawns the Inflatable Flamingo','LURDLDUD','Destroy 50 flamingo collectibles',1],
+['Spawn Interstate Ambulance','Vehicles','Spawns an ambulance','LURDLRRR','Story + discover it in the Progress menu',1],
+['Spawn Lapwing Mallard','Vehicles','Spawns a Lapwing Mallard','LURDLUUU','Story + 5 vehicle challenges',1],
+['Spawn Maibatsu Boomazoom','Vehicles','Spawns a Maibatsu Boomazoom','LURDLLUL','Story + 5 shopping challenges',2],
+['Spawn Maibatsu Sanchez','Vehicles','Spawns the Sanchez dirt bike','LURDLLRU','Finish 5 criminal challenges',1],
+['Spawn MTL Pumper','Vehicles','Spawns a fire truck','LURDLRRU','Story + discover it in the Progress menu',1],
+['Spawn Nagasaki Carbon RS','Vehicles','Spawns the Carbon RS','LURDLLUU','Finish every exploration challenge',1],
+['Spawn Nagasaki Sea Sparrow','Vehicles','Spawns the Sea Sparrow helicopter','LURDLUUR','Finish 5 exploration challenges',1],
+['Spawn Progen Emerus','Vehicles','Spawns the Progen Emerus','LURDLRUR','Finish every vehicle challenge',1],
+['Spawn Speeder 700 GT','Vehicles','Spawns a Speeder 700 GT boat','LURDLDUU','Story + 5 combat challenges',1],
+['Spawn Truffade Thrax','Vehicles','Spawns the Truffade Thrax','LURDLRUU','Finish every shopping challenge',1],
+['Spawn Tuff BMX','Vehicles','Spawns a BMX','LURDLLUR','Finish 5 fitness challenges',1],
+['Spawn Vapid Stanier G2 Taxi','Vehicles','Spawns a taxi','LURDLRRL','Finish 5 sports challenges',1],
+['Spawn Western Zombie Bobber','Vehicles','Spawns the Zombie Bobber motorbike','LURDLLUD','Finish every criminal challenge',1],
+['Unlimited Focus','Player','Focus never runs out','DUUDUDUDUR','Story',0,'DUUDUDUUDR'],
+['Unlimited Nitrous','Vehicles','Your vehicle never runs out of nitrous or fuel','RDDRDRRL','Land 50 stunt jumps',1],
+['Vehicle Force','Combat','Vehicle collisions send targets flying','DULLRDLUD','Story + kill 25 enemies with a vehicle',1],
+['Videotape','Visual','VHS-style filter','DDURRULLRD','Story + 50 activities with your partner',1],
+['Yesteryear','Visual','Black-and-white tube TV look','DDURRULLRU','Discover the Ridgway',1]
+];
+const CATS=['All','Money','Player','Combat','Weapons','Vehicles','Wanted & Heat','Time & Weather','Visual'];
+const SRC=['Guides disagree on this code. Check it in game.','Code from one guide.','Code matches in two guides.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const keys=(code)=>[...code].map(d=>'<span class="k" aria-label="'+d+'">'+A[d]+'</span>').join('');
+let st=null,sample=false;
+try{st=JSON.parse(localStorage.getItem('cheatdeck')||'null')}catch(e){}
+if(!st||!Array.isArray(st.un)){st={un:[15,1,8,21,56],fav:[15,40],plat:'ps',pro:false};sample=true}
+const save=()=>{try{localStorage.setItem('cheatdeck',JSON.stringify(st))}catch(e){}};
+let sel=15,step=0,q='',cat='All',only=false,timer=null;
+const btns=()=>st.plat==='xb'?['LB','RB']:['L1','R1'];
+const seq=()=>['S',...C[sel][3]];
+const arms=[...document.querySelectorAll('.arm,.pill')];
+
+function setLit(){
+  const s=seq(),hide=$('hHide').checked;
+  arms.forEach(a=>a.classList.remove('next','lit'));
+  if(step<s.length&&!hide&&!timer)arms.filter(a=>a.dataset.d===s[step]).forEach(a=>a.classList.add('next'));
+}
+function renderHelper(){
+  const c=C[sel],s=seq(),b=btns();
+  $('hCat').textContent=c[1];
+  $('hName').textContent=c[0];
+  $('hEff').textContent=c[2];
+  $('tL').textContent=b[0]+' hold';
+  $('tR').textContent=b[1]+' press';
+  $('hSteps').innerHTML=s.map((d,i)=>'<span class="'+(d==='S'?'sh ':'')+(i<step?'done':i===step?'now':'')+'">'+(d==='S'?esc(b[0]+' + '+b[1]):A[d])+'</span>').join('');
+  if(!st.pro)$('hHide').checked=false;
+  $('hHide').disabled=!st.pro;$('hHideL').classList.toggle('locked',!st.pro);
+  $('helper').classList.toggle('hide',$('hHide').checked);
+  $('hHow').textContent='In game: press ↑ to open the phone, hold '+b[0]+' and press '+b[1]+', then enter the arrows in order.';
+  $('hReq').textContent='Unlock: '+c[4]+'. '+SRC[c[5]]+(c[6]?' Other version: '+[...c[6]].map(d=>A[d]).join(' '):'');
+  setLit();
+}
+function flash(d,cls){
+  arms.filter(a=>a.dataset.d===d).forEach(a=>{a.classList.add(cls);setTimeout(()=>a.classList.remove(cls),260)});
+}
+function press(d){
+  if(timer)return;
+  const s=seq();
+  if(step>=s.length)step=0;
+  if(s[step]===d){
+    step++;flash(d,'ok');
+    $('hMsg').textContent=step===s.length?'Code entered. In game the cheat is now active until you reload.':'';
+  }else{
+    flash(d,'bad');step=0;
+    $('hMsg').textContent='Wrong button. Start again from the shoulder buttons.';
+  }
+  renderHelper();
+}
+function show(){
+  if(timer){clearInterval(timer);timer=null}
+  const s=seq();let i=0;step=0;$('hMsg').textContent='Watch the lit buttons.';
+  renderHelper();
+  timer=setInterval(()=>{
+    arms.forEach(a=>a.classList.remove('lit','next'));
+    if(i>=s.length){clearInterval(timer);timer=null;step=0;$('hMsg').textContent='Your turn. Tap the D-pad or use your arrow keys.';renderHelper();return}
+    arms.filter(a=>a.dataset.d===s[i]).forEach(a=>a.classList.add('lit'));
+    step=i+1;
+    $('hSteps').querySelectorAll('span').forEach((e,j)=>{e.className=(s[j]==='S'?'sh ':'')+(j<i?'done':j===i?'now':'')});
+    i++;
+  },650);
+}
+function pick(i){
+  if(timer){clearInterval(timer);timer=null}
+  sel=i;step=0;$('hMsg').textContent='';renderHelper();
+  $('helper').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+}
+function renderCats(){
+  $('cats').innerHTML=CATS.map(c=>'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>').join('');
+}
+function renderList(){
+  const t=q.trim().toLowerCase();
+  let ids=C.map((c,i)=>i).filter(i=>{
+    const c=C[i];
+    if(cat!=='All'&&c[1]!==cat)return false;
+    if(only&&st.pro&&!st.un.includes(i))return false;
+    return !t||(c[0]+' '+c[2]+' '+c[4]).toLowerCase().includes(t);
+  });
+  ids.sort((a,b)=>(st.fav.includes(b)-st.fav.includes(a))||a-b);
+  $('list').innerHTML=ids.length?ids.map(i=>{
+    const c=C[i],u=st.un.includes(i),f=st.fav.includes(i);
+    return '<article class="card'+(u?' is-un':'')+'"><div class="ch"><h3>'+esc(c[0])+'</h3><span class="tag">'+esc(c[1])+'</span></div>'+
+    '<p>'+esc(c[2])+'</p><div class="code">'+keys(c[3])+'</div>'+
+    (c[6]?'<div class="warn">Guides disagree. The other version is:<div class="code">'+keys(c[6])+'</div></div>':'')+
+    '<p class="req"><b>Unlock:</b> '+esc(c[4])+'</p>'+
+    '<div class="act">'+(st.pro?'<label class="chk"><input type="checkbox" data-u="'+i+'"'+(u?' checked':'')+'> Unlocked</label>':'<button type="button" class="trackb" data-pro>Track with Pro</button>')+
+    '<span class="row"><button type="button" class="star" data-f="'+i+'" aria-pressed="'+f+'" aria-label="Favourite">'+(f?'★':'☆')+'</button>'+
+    '<button type="button" class="go" data-p="'+i+'">Practise</button></span></div>'+
+    '<p class="meta">'+SRC[c[5]]+'</p></article>';
+  }).join(''):'<p class="empty">No cheats match. Try another word or category.</p>';
+}
+function renderTrack(){
+  $('trWrap').classList.toggle('blur',!st.pro);
+  if(st.pro)$('trWrap').removeAttribute('aria-hidden');else $('trWrap').setAttribute('aria-hidden','true');
+  const n=st.un.length;
+  $('tBig').textContent=n+'/'+C.length;
+  $('tSample').textContent=sample?'Example progress is shown. Reset it to start your own.':(n===C.length?'Every cheat unlocked.':'Saved in this browser.');
+  $('tRows').innerHTML='<div class="r"><b>All cheats</b><div class="bar"><i style="width:'+(n/C.length*100)+'%"></i></div><span>'+n+'/'+C.length+'</span></div>'+
+  CATS.slice(1).map(k=>{
+    const all=C.map((c,i)=>i).filter(i=>C[i][1]===k),d=all.filter(i=>st.un.includes(i)).length;
+    return '<div class="r"><b>'+esc(k)+'</b><div class="bar"><i style="width:'+(d/all.length*100)+'%"></i></div><span>'+d+'/'+all.length+'</span></div>';
+  }).join('');
+  const quick=C.map((c,i)=>i).filter(i=>C[i][4]==='Story'&&!st.un.includes(i));
+  $('quick').innerHTML=quick.length?'<p class="meta">Quick wins: these need only the story finished.</p>'+quick.map(i=>'<button type="button" data-p="'+i+'">'+esc(C[i][0])+' →</button>').join(''):'';
+}
+function all(){renderList();renderTrack()}
+function applyPro(){
+  document.body.classList.toggle('is-pro',!!st.pro);
+  $('only').disabled=!st.pro;$('onlyL').classList.toggle('locked',!st.pro);
+  if(!st.pro){$('only').checked=false;only=false}
+  $('bFree').hidden=!st.pro;
+  $('bBuy').disabled=!!st.pro;$('bBuy').textContent=st.pro?'Pro is unlocked':'Unlock Pro for £2.49';
+  renderHelper();all();
+}
+let lastFocus=null;
+function openSheet(){lastFocus=document.activeElement;$('sheet').hidden=false;$('shX').focus()}
+function closeSheet(){$('sheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function setPlat(p){
+  st.plat=p;save();
+  $('pPs').setAttribute('aria-pressed',p==='ps');$('pXb').setAttribute('aria-pressed',p==='xb');
+  renderHelper();
+}
+arms.forEach(a=>{
+  a.addEventListener('click',()=>press(a.dataset.d));
+  a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press(a.dataset.d)}});
+});
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||!$('sheet').hidden)return;
+  const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+  if(m){e.preventDefault();press(m)}
+  else if(e.key==='s'||e.key==='S')press('S');
+});
+$('bShow').addEventListener('click',show);
+$('bRestart').addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null}step=0;$('hMsg').textContent='';renderHelper()});
+$('hHide').addEventListener('change',renderHelper);
+$('pPs').addEventListener('click',()=>setPlat('ps'));
+$('pXb').addEventListener('click',()=>setPlat('xb'));
+$('q').addEventListener('input',e=>{q=e.target.value;renderList()});
+$('only').addEventListener('change',e=>{only=e.target.checked;renderList()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderCats();renderList()});
+$('list').addEventListener('change',e=>{
+  const i=e.target.dataset.u;if(i===undefined)return;
+  const n=+i;sample=false;
+  st.un=e.target.checked?[...new Set([...st.un,n])]:st.un.filter(x=>x!==n);
+  save();all();
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-pro]')){openSheet();return}
+  const p=e.target.closest('[data-p]');if(p){pick(+p.dataset.p);return}
+  const f=e.target.closest('[data-f]');
+  if(f){const n=+f.dataset.f;sample=false;st.fav=st.fav.includes(n)?st.fav.filter(x=>x!==n):[...st.fav,n];save();renderList()}
+});
+$('bReset').addEventListener('click',()=>{st.un=[];st.fav=[];sample=false;save();all()});
+['hHideL','onlyL'].forEach(id=>$(id).addEventListener('click',e=>{if(!st.pro){e.preventDefault();openSheet()}}));
+$('shX').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('bBuy').addEventListener('click',()=>{st.pro=true;save();applyPro();closeSheet();$('hMsg').textContent='Pro unlocked. This is a demo, so no payment was taken.'});
+$('bFree').addEventListener('click',()=>{st.pro=false;save();applyPro();closeSheet();$('hMsg').textContent='Back on the free version.'});
+renderCats();setPlat(st.plat==='xb'?'xb':'ps');applyPro();
+}
+</script>
+</body>
+</html>
