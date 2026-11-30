@@ -1,0 +1,19 @@
+{
+  "name": "mard-gta6-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MAR-D GTA6 Pro: unofficial GTA 6 companion web app with accounts and Stripe payments",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "stripe": "^17.7.0"
+  }
+}

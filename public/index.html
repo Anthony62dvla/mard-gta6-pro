@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAR-D GTA6 Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23d81f5a%27/%3E%3Cpath d=%27M12 6h8v6h6v8h-6v6h-8v-6H6v-8h6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +129,12 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 .buy{background:var(--band);border-color:var(--band);color:#fff;width:100%;margin-top:6px}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-size:24px}
 .lnk{border:0;background:none;color:var(--teal);font-weight:700;min-height:40px}
+input[type=email],input[type=password]{width:100%;min-height:46px;font-size:16px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.fld{display:grid;gap:4px;font-weight:600}
+.err{color:light-dark(#b3261e,#ff8a80);font-weight:700;min-height:22px;margin:0}
+.panel a{color:var(--teal)}
+.acct{border:2px solid #fff;background:none;color:#fff;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer a{color:var(--teal)}
 @keyframes pulse{50%{transform:scale(1.04)}}
 .arm.next{transform-box:fill-box;transform-origin:center;animation:pulse 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.arm.next{animation:none}}
@@ -145,6 +152,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <button id="pPs" type="button" aria-pressed="true">PS5</button>
 <button id="pXb" type="button" aria-pressed="false">Xbox</button>
 </div>
+<button class="acct" id="bAcct" type="button">Sign in</button>
 <button class="btn" id="bPro" type="button" data-pro>Go Pro</button>
 </div>
 </div>
@@ -207,7 +215,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 </section>
 <section class="band alt" id="tracker">
 <div class="lockw">
-<div class="lock" id="trLock"><div><h3>The unlock tracker is part of Pro</h3><p>Tick off cheats as you earn them, see progress by category and find quick wins.</p><button class="go" type="button" data-pro>See Pro, £3.99 one-off</button></div></div>
+<div class="lock" id="trLock"><div><h3>The unlock tracker is part of Pro</h3><p>Tick off cheats as you earn them, see progress by category and find quick wins.</p><button class="go" type="button" data-pro id="lkBtn">See Pro, £3.99 one-off</button></div></div>
 <div class="wrap track" id="trWrap">
 <div>
 <h2>Unlock tracker</h2>
@@ -236,20 +244,46 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 </div>
 </section>
 </main>
-<footer class="band"><div class="wrap">MAR-D GTA6 Pro prototype by LaneAI, made in the UK. GTA 6 is rated PEGI 18. Not affiliated with or endorsed by Rockstar Games or Take-Two. Codes collected from published player guides on 30 November 2026; three codes differ between guides and are marked, so check those in game. Progress is saved in this browser only.</div></footer>
+<footer class="band"><div class="wrap">MAR-D GTA6 Pro by LaneAI, made in the UK. GTA 6 is rated PEGI 18. Not affiliated with or endorsed by Rockstar Games or Take-Two. Codes collected from published player guides on 30 November 2026; three codes differ between guides and are marked, so check those in game. <a href="/terms">Terms</a> and <a href="/privacy">privacy notice</a>.</div></footer>
 <div class="sheet" id="sheet" hidden>
 <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT">
-<button class="x" id="shX" type="button" aria-label="Close">×</button>
+<button class="x" type="button" data-close aria-label="Close">×</button>
 <h2 id="shT">Unlock Pro</h2>
-<p class="price"><span>£2.49</span> <s>£3.99</s></p>
-<p class="meta">Launch offer for the first month, then £3.99. One payment, yours for good. No subscription. Prices include VAT.</p>
+<p class="price"><span id="prNow">£3.99</span> <s id="prWas"></s></p>
+<p class="meta">One payment, yours for good. No subscription. This is the full price you pay.</p>
 <h3>Included now</h3>
-<ul><li>Unlock tracker with progress for each category</li><li>Tick off cheats and filter to the ones you have</li><li>Memory test for learning codes by heart</li><li>No adverts</li></ul>
+<ul><li>Unlock tracker with progress for each category</li><li>Tick off cheats and filter to the ones you have</li><li>Memory test for learning codes by heart</li><li>Progress saved to your account, on up to 3 devices</li><li>No adverts</li></ul>
 <h3>Coming to Pro</h3>
-<ul class="soon"><li>Mission checklist</li><li>Collectibles tracker</li><li>Sync between your phones</li></ul>
-<button class="btn buy" id="bBuy" type="button">Unlock Pro for £2.49</button>
-<p class="meta">Demo only: no payment is taken here. In the app store version this button opens Apple or Google checkout.</p>
-<button class="lnk" id="bFree" type="button" hidden>Switch back to the free version</button>
+<ul class="soon"><li>Mission checklist</li><li>Collectibles tracker</li></ul>
+<label class="chk" style="white-space:normal;align-items:start"><input type="checkbox" id="cons"> <span>I want Pro unlocked straight away. I understand that once it is unlocked I lose my 14-day right to cancel.</span></label>
+<p class="err" id="shErr" role="alert"></p>
+<button class="btn buy" id="bBuy" type="button">Pay £3.99 securely</button>
+<p class="meta">Payments are handled by Stripe. We never see your card details. See our <a href="/terms">terms</a>.</p>
+</div>
+</div>
+<div class="sheet" id="acct" hidden>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="acT">
+<button class="x" type="button" data-close aria-label="Close">×</button>
+<h2 id="acT">Your account</h2>
+<div id="acOut">
+<div class="chips" id="acTabs" role="group" aria-label="Account">
+<button type="button" data-m="in" aria-pressed="true">Sign in</button>
+<button type="button" data-m="up" aria-pressed="false">Create account</button>
+</div>
+<form id="acF" novalidate style="display:grid;gap:12px">
+<label class="fld" for="acE">Email<input type="email" id="acE" autocomplete="email" required></label>
+<label class="fld" for="acP">Password<input type="password" id="acP" autocomplete="current-password" minlength="8" required></label>
+<label class="chk" id="acAdultL" hidden><input type="checkbox" id="acAdult"> I am 18 or over</label>
+<p class="err" id="acErr" role="alert"></p>
+<button class="btn buy" id="acGo" type="submit">Sign in</button>
+<p class="meta" id="acNote">New here? Choose Create account. Passwords need at least 8 characters.</p>
+</form>
+</div>
+<div id="acIn" hidden>
+<p>Signed in as <b id="acEm"></b></p>
+<p class="meta" id="acPro"></p>
+<button class="btn buy" id="acLogout" type="button">Sign out</button>
+</div>
 </div>
 </div>
 <script>
@@ -323,10 +357,21 @@ const SRC=['Guides disagree on this code. Check it in game.','Code from one guid
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const keys=(code)=>[...code].map(d=>'<span class="k" aria-label="'+d+'">'+A[d]+'</span>').join('');
-let st=null,sample=false;
-try{st=JSON.parse(localStorage.getItem('cheatdeck')||'null')}catch(e){}
-if(!st||!Array.isArray(st.un)){st={un:[15,1,8,21,56],fav:[15,40],plat:'ps',pro:false};sample=true}
-const save=()=>{try{localStorage.setItem('cheatdeck',JSON.stringify(st))}catch(e){}};
+let st={un:[],fav:[],plat:'ps',pro:false},sample=false,me=null,cfg={priceLabel:'£3.99',wasLabel:'',payments:false,maxDevices:3},pendingBuy=false,syncT=null;
+try{const s=JSON.parse(localStorage.getItem('mard')||'null');if(s){if(Array.isArray(s.fav))st.fav=s.fav.filter(n=>Number.isInteger(n)&&n>=0&&n<61);if(s.plat==='xb')st.plat='xb'}}catch(e){}
+async function api(path,body,method){
+  const o={method:method||(body?'POST':'GET'),headers:{},credentials:'same-origin'};
+  if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  const r=await fetch(path,o);let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j;
+}
+function pushProgress(){
+  if(!st.pro)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(()=>{api('/api/progress',{un:st.un,fav:st.fav},'PUT').catch(e=>{$('hMsg').textContent='Could not save your progress: '+e.message})},500);
+}
+const save=()=>{try{localStorage.setItem('mard',JSON.stringify({fav:st.fav,plat:st.plat}))}catch(e){}pushProgress()};
 let sel=15,step=0,q='',cat='All',only=false,timer=null;
 const btns=()=>st.plat==='xb'?['LB','RB']:['L1','R1'];
 const seq=()=>['S',...C[sel][3]];
@@ -415,7 +460,7 @@ function renderTrack(){
   if(st.pro)$('trWrap').removeAttribute('aria-hidden');else $('trWrap').setAttribute('aria-hidden','true');
   const n=st.un.length;
   $('tBig').textContent=n+'/'+C.length;
-  $('tSample').textContent=sample?'Example progress is shown. Reset it to start your own.':(n===C.length?'Every cheat unlocked.':'Saved in this browser.');
+  $('tSample').textContent=n===C.length?'Every cheat unlocked.':'Saved to your account.';
   $('tRows').innerHTML='<div class="r"><b>All cheats</b><div class="bar"><i style="width:'+(n/C.length*100)+'%"></i></div><span>'+n+'/'+C.length+'</span></div>'+
   CATS.slice(1).map(k=>{
     const all=C.map((c,i)=>i).filter(i=>C[i][1]===k),d=all.filter(i=>st.un.includes(i)).length;
@@ -429,13 +474,49 @@ function applyPro(){
   document.body.classList.toggle('is-pro',!!st.pro);
   $('only').disabled=!st.pro;$('onlyL').classList.toggle('locked',!st.pro);
   if(!st.pro){$('only').checked=false;only=false}
-  $('bFree').hidden=!st.pro;
-  $('bBuy').disabled=!!st.pro;$('bBuy').textContent=st.pro?'Pro is unlocked':'Unlock Pro for £2.49';
-  renderHelper();all();
+  renderBuy();renderHelper();all();
 }
-let lastFocus=null;
-function openSheet(){lastFocus=document.activeElement;$('sheet').hidden=false;$('shX').focus()}
-function closeSheet(){$('sheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function renderBuy(){
+  const b=$('bBuy');
+  $('prNow').textContent=cfg.priceLabel;$('prWas').textContent=cfg.wasLabel||'';
+  $('lkBtn').textContent='See Pro, '+cfg.priceLabel+' one-off';
+  if(st.pro){b.disabled=true;b.textContent='Pro is unlocked'}
+  else if(!cfg.payments){b.disabled=true;b.textContent='Payments open soon'}
+  else if(!me){b.disabled=false;b.textContent='Create an account to buy'}
+  else{b.disabled=false;b.textContent='Pay '+cfg.priceLabel+' securely'}
+}
+function renderAcct(){
+  $('bAcct').textContent=me?me.email:'Sign in';
+  $('acOut').hidden=!!me;$('acIn').hidden=!me;
+  if(me){$('acEm').textContent=me.email;$('acPro').textContent=me.pro?'You have Pro. Your progress is saved to this account on up to '+cfg.maxDevices+' devices.':'You are on the free version.'}
+}
+let lastFocus=null,openId=null;
+const modalOpen=()=>!!openId;
+function openModal(id){if(openId)$(openId).hidden=true;else lastFocus=document.activeElement;openId=id;$(id).hidden=false;const x=$(id).querySelector('[data-close]');if(x)x.focus()}
+function closeModal(){if(!openId)return;$(openId).hidden=true;openId=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openSheet(){$('shErr').textContent='';renderBuy();openModal('sheet')}
+let mode='in';
+function setMode(m){
+  mode=m;$('acErr').textContent='';
+  $('acTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('acAdultL').hidden=m!=='up';
+  $('acP').setAttribute('autocomplete',m==='up'?'new-password':'current-password');
+  $('acGo').textContent=m==='up'?'Create account':'Sign in';
+  $('acNote').textContent=m==='up'?'Passwords need at least 8 characters. By creating an account you agree to the terms and privacy notice.':'New here? Choose Create account.';
+}
+function openAcct(m){setMode(m||'in');openModal('acct')}
+async function afterAuth(){
+  st.pro=!!(me&&me.pro);
+  if(st.pro){
+    try{
+      const p=await api('/api/progress');
+      st.un=p.un||[];
+      if(p.updated){st.fav=p.fav||[]}else{pushProgress()}
+    }catch(e){$('hMsg').textContent='Could not load your progress: '+e.message}
+  }else{st.un=[]}
+  try{localStorage.setItem('mard',JSON.stringify({fav:st.fav,plat:st.plat}))}catch(e){}
+  renderAcct();applyPro();
+}
 function setPlat(p){
   st.plat=p;save();
   $('pPs').setAttribute('aria-pressed',p==='ps');$('pXb').setAttribute('aria-pressed',p==='xb');
@@ -447,7 +528,7 @@ arms.forEach(a=>{
 });
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
-  if(tag==='input'||!$('sheet').hidden)return;
+  if(tag==='input'||modalOpen())return;
   const m={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
   if(m){e.preventDefault();press(m)}
   else if(e.key==='s'||e.key==='S')press('S');
@@ -461,8 +542,8 @@ $('q').addEventListener('input',e=>{q=e.target.value;renderList()});
 $('only').addEventListener('change',e=>{only=e.target.checked;renderList()});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderCats();renderList()});
 $('list').addEventListener('change',e=>{
-  const i=e.target.dataset.u;if(i===undefined)return;
-  const n=+i;sample=false;
+  const i=e.target.dataset.u;if(i===undefined||!st.pro)return;
+  const n=+i;
   st.un=e.target.checked?[...new Set([...st.un,n])]:st.un.filter(x=>x!==n);
   save();all();
 });
@@ -470,16 +551,72 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-pro]')){openSheet();return}
   const p=e.target.closest('[data-p]');if(p){pick(+p.dataset.p);return}
   const f=e.target.closest('[data-f]');
-  if(f){const n=+f.dataset.f;sample=false;st.fav=st.fav.includes(n)?st.fav.filter(x=>x!==n):[...st.fav,n];save();renderList()}
+  if(f){const n=+f.dataset.f;st.fav=st.fav.includes(n)?st.fav.filter(x=>x!==n):[...st.fav,n];save();renderList()}
 });
-$('bReset').addEventListener('click',()=>{st.un=[];st.fav=[];sample=false;save();all()});
+let resetArm=null;
+$('bReset').addEventListener('click',()=>{
+  const b=$('bReset');
+  if(!resetArm){b.textContent='Tap again to clear all progress';resetArm=setTimeout(()=>{resetArm=null;b.textContent='Reset progress'},4000);return}
+  clearTimeout(resetArm);resetArm=null;b.textContent='Reset progress';
+  st.un=[];st.fav=[];save();all();
+});
 ['hHideL','onlyL'].forEach(id=>$(id).addEventListener('click',e=>{if(!st.pro){e.preventDefault();openSheet()}}));
-$('shX').addEventListener('click',closeSheet);
-$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
-$('bBuy').addEventListener('click',()=>{st.pro=true;save();applyPro();closeSheet();$('hMsg').textContent='Pro unlocked. This is a demo, so no payment was taken.'});
-$('bFree').addEventListener('click',()=>{st.pro=false;save();applyPro();closeSheet();$('hMsg').textContent='Back on the free version.'});
-renderCats();setPlat(st.plat==='xb'?'xb':'ps');applyPro();
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
+['sheet','acct'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeModal()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen())closeModal()});
+$('bAcct').addEventListener('click',()=>{renderAcct();openAcct('in')});
+$('acTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('acF').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const go=$('acGo'),err=$('acErr');err.textContent='';
+  const body={email:$('acE').value.trim(),password:$('acP').value};
+  if(mode==='up'){
+    if(!$('acAdult').checked){err.textContent='Please confirm you are 18 or over.';return}
+    body.adult=true;
+  }
+  go.disabled=true;
+  try{
+    const j=await api(mode==='up'?'/api/signup':'/api/login',body);
+    me=j.user;$('acP').value='';
+    await afterAuth();
+    if(pendingBuy&&!me.pro){pendingBuy=false;openSheet()}else{pendingBuy=false;closeModal()}
+    $('hMsg').textContent=mode==='up'?'Account created. Welcome to MAR-D GTA6 Pro.':'Signed in.';
+  }catch(x){err.textContent=x.message}
+  go.disabled=false;
+});
+$('acLogout').addEventListener('click',async()=>{
+  try{await api('/api/logout',{})}catch(e){}
+  me=null;await afterAuth();closeModal();$('hMsg').textContent='Signed out.';
+});
+$('bBuy').addEventListener('click',async()=>{
+  const err=$('shErr');err.textContent='';
+  if(st.pro||!cfg.payments)return;
+  if(!me){pendingBuy=true;openAcct('up');return}
+  if(!$('cons').checked){err.textContent='Please tick the box above to continue.';return}
+  const b=$('bBuy');b.disabled=true;b.textContent='Opening secure checkout';
+  try{const j=await api('/api/checkout',{consent:true});location.href=j.url}
+  catch(x){err.textContent=x.message;renderBuy()}
+});
+async function waitForPro(){
+  $('hMsg').textContent='Payment received. Unlocking Pro now.';
+  for(let i=0;i<20;i++){
+    try{const j=await api('/api/me');me=j.user;if(me&&me.pro){await afterAuth();$('hMsg').textContent='Pro is unlocked. Thank you for your support.';return}}catch(e){}
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  $('hMsg').textContent='Your payment is still being confirmed. Refresh this page in a minute. If Pro does not unlock, contact us through laneai.co.uk.';
+}
+async function boot(){
+  renderCats();setPlat(st.plat==='xb'?'xb':'ps');applyPro();renderAcct();
+  try{cfg=Object.assign(cfg,await api('/api/config'))}catch(e){}
+  try{me=(await api('/api/me')).user}catch(e){}
+  await afterAuth();
+  const qs=new URLSearchParams(location.search);
+  if(qs.has('paid')||qs.has('cancelled')){history.replaceState(null,'',location.pathname+location.hash)}
+  if(qs.has('paid')&&me&&me.pro)$('hMsg').textContent='Pro is unlocked. Thank you for your support.';
+  else if(qs.has('paid')&&me)waitForPro();
+  else if(qs.has('cancelled'))$('hMsg').textContent='Payment cancelled. You have not been charged.';
+}
+boot();
 }
 </script>
 </body>
