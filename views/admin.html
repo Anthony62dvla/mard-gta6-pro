@@ -86,6 +86,11 @@ td.e{overflow-wrap:anywhere}
 </section>
 </div>
 <div class="totals" id="tot"></div>
+<section style="margin-bottom:28px">
+<div class="row" style="justify-content:space-between;align-items:end;margin-bottom:10px"><h2 style="margin:0">Accounts</h2><label for="aq" style="min-width:min(100%,320px)">Search accounts<input type="search" id="aq" placeholder="Part of an email address"></label></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Status</th><th>Joined</th><th>Devices</th><th></th></tr></thead><tbody id="al"></tbody></table></div>
+<p class="empty" id="alEmpty" hidden>No accounts found.</p>
+</section>
 <section>
 <h2>Gifts</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Status</th><th>Note</th><th>Gifted</th><th>By</th><th></th></tr></thead><tbody id="gl"></tbody></table></div>
@@ -125,7 +130,23 @@ async function load(){
   $('tot').innerHTML=[['Accounts',t.accounts],['Pro accounts',t.pro],['Paid',t.paid],['Active gifts',t.gifted],['Gifts waiting for sign-up',t.waiting]].map(x=>'<div><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
   $('gl').innerHTML=j.gifts.map(g=>'<tr><td class="e" data-l="Email">'+esc(g.email)+'</td><td data-l="Status">'+status(g)+'</td><td data-l="Note">'+esc(g.note||'')+'</td><td class="nw" data-l="Gifted">'+esc(day(g.created))+'</td><td class="e" data-l="By">'+esc(g.by_admin)+'</td><td data-l="">'+(g.status==='active'?'<button class="rev" type="button" data-rev="'+esc(g.email)+'">Remove</button>':esc(day(g.revoked)))+'</td></tr>').join('');
   $('glEmpty').hidden=j.gifts.length>0;
+  await loadAccounts();
 }
+function acctStatus(a){
+  const tags=[];
+  if(a.admin)tags.push('<span class="pill p-wait">Admin</span>');
+  if(a.paid)tags.push('<span class="pill p-on">Paid</span>');
+  if(a.gifted)tags.push('<span class="pill p-on">Gifted</span>');
+  if(!a.pro)tags.push('<span class="pill p-off">Free</span>');
+  return tags.join(' ');
+}
+let aqT=null;
+async function loadAccounts(){
+  const j=await api('/api/admin/accounts?q='+encodeURIComponent($('aq').value.trim()));
+  $('al').innerHTML=j.accounts.map(a=>'<tr><td class="e" data-l="Email">'+esc(a.email)+'</td><td data-l="Status">'+acctStatus(a)+'</td><td class="nw" data-l="Joined">'+esc(day(a.joined))+'</td><td data-l="Devices">'+esc(a.devices)+'</td><td data-l=""><button class="sec" type="button" data-open="'+esc(a.email)+'" style="min-height:36px">Open</button></td></tr>').join('');
+  $('alEmpty').hidden=j.accounts.length>0;
+}
+$('aq').addEventListener('input',()=>{clearTimeout(aqT);aqT=setTimeout(()=>loadAccounts().catch(e=>say(e.message)),250)});
 async function lookup(){
   const email=$('ge').value.trim();
   if(!email){say('Enter an email address first.');return}
@@ -152,6 +173,8 @@ $('acct').addEventListener('click',async e=>{
 });
 let armed=null;
 document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){$('ge').value=o.dataset.open;await lookup();$('acct').scrollIntoView({behavior:'smooth',block:'start'});return}
   const b=e.target.closest('[data-rev]');if(!b)return;
   if(armed!==b){if(armed)armed.textContent=armed.dataset.label;armed=b;b.dataset.label=b.textContent;b.textContent='Tap again to confirm';return}
   armed=null;b.disabled=true;

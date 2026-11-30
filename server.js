@@ -391,6 +391,17 @@ app.get('/api/admin/overview', needAdmin, (req, res) => {
   });
 });
 
+app.get('/api/admin/accounts', needAdmin, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase().slice(0, 100);
+  const rows = db.prepare(`SELECT u.email, u.pro, u.created,
+      EXISTS (SELECT 1 FROM payments p WHERE p.user_id = u.id AND p.status = 'paid') AS paid,
+      EXISTS (SELECT 1 FROM gifts g WHERE g.email = u.email AND g.status = 'active') AS gifted,
+      (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id) AS devices
+    FROM users u WHERE u.email LIKE ? ESCAPE '\\' ORDER BY u.created DESC LIMIT 500`)
+    .all('%' + q.replace(/[\\%_]/g, (c) => '\\' + c) + '%');
+  res.json({ accounts: rows.map((r) => ({ email: r.email, pro: !!r.pro, paid: !!r.paid, gifted: !!r.gifted, joined: r.created, devices: r.devices, admin: CFG.adminEmails.includes(r.email) })) });
+});
+
 app.get('/api/admin/user', needAdmin, (req, res) => {
   const email = String(req.query.email || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });

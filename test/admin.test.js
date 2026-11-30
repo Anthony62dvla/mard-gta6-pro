@@ -113,3 +113,16 @@ test('admin delete account keeps anonymous payment record', async () => {
   // Non-admin cannot delete.
   assert.equal((await victim('/api/admin/delete', { email: 'boss@example.co.uk', confirm: 'boss@example.co.uk' })).status, 404);
 });
+
+test('admin accounts list and search', async () => {
+  const boss = jar(), plain = jar();
+  await boss('/api/login', { email: 'boss@example.co.uk', password: 'password123' });
+  await plain('/api/signup', { email: 'list_me%x@example.co.uk', password: 'password123', adult: true });
+  const all = await boss('/api/admin/accounts');
+  assert.equal(all.status, 200);
+  assert.ok(all.body.accounts.length >= 3);
+  assert.equal(all.body.accounts.find((a) => a.email === 'boss@example.co.uk').admin, true);
+  const s = await boss('/api/admin/accounts?q=' + encodeURIComponent('_me%'));
+  assert.deepEqual(s.body.accounts.map((a) => a.email), ['list_me%x@example.co.uk'], 'wildcards treated literally');
+  assert.equal((await plain('/api/admin/accounts')).status, 404);
+});
