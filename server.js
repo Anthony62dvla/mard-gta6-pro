@@ -10,9 +10,9 @@ const CFG = {
   port: Number(process.env.PORT || 3000),
   appUrl: (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, ''),
   dataDir: process.env.DATA_DIR || path.join(__dirname, 'data'),
-  stripeKey: process.env.STRIPE_SECRET_KEY || '',
-  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
-  stripePriceId: process.env.STRIPE_PRICE_ID || '',
+  stripeKey: (process.env.STRIPE_SECRET_KEY || '').trim(),
+  stripeWebhookSecret: (process.env.STRIPE_WEBHOOK_SECRET || '').trim(),
+  stripePriceId: (process.env.STRIPE_PRICE_ID || '').trim(),
   priceLabel: process.env.PRICE_LABEL || '£3.99',
   wasLabel: process.env.WAS_LABEL || '',
   maxDevices: Number(process.env.MAX_DEVICES || 3),
@@ -234,7 +234,16 @@ app.use(loadUser);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.get('/api/config', (req, res) => {
-  res.json({ priceLabel: CFG.priceLabel, wasLabel: CFG.wasLabel, payments: !!(stripe && CFG.stripePriceId), maxDevices: CFG.maxDevices });
+  res.json({
+    priceLabel: CFG.priceLabel, wasLabel: CFG.wasLabel, payments: !!(stripe && CFG.stripePriceId), maxDevices: CFG.maxDevices,
+    // Presence checks only: never expose the values themselves.
+    setup: {
+      secretKey: CFG.stripeKey ? CFG.stripeKey.slice(0, 8) : false,
+      priceId: CFG.stripePriceId.startsWith('price_'),
+      webhookSecret: CFG.stripeWebhookSecret.startsWith('whsec_'),
+      appUrl: CFG.appUrl,
+    },
+  });
 });
 
 app.get('/api/me', (req, res) => {
