@@ -6,6 +6,7 @@ An unofficial GTA 6 companion web app: all 61 Story Mode cheats, a D-pad input h
 
 - `server.js`: Node 22 + Express. Accounts (email and password, scrypt-hashed), sign-in cookie, up to 3 devices per account, Pro-only progress sync, Stripe Checkout and webhook.
 - `public/`: the app page, privacy notice and terms.
+- `content/game.json`: the 91 story missions (5 chapters) and collectible totals. Served only to Pro accounts. Each entry has `src`: 2 = two guides agree, 1 = one guide, 0 = guides disagree.
 - Data is stored in SQLite at `DATA_DIR/mard.db` (default `/data` in Docker). Mount a persistent volume there.
 - Pro is unlocked only by a verified Stripe webhook, and is removed again if the payment is fully refunded.
 

@@ -1,0 +1,630 @@
+{
+ "updated": "2026-12-01",
+ "chapters": [
+  {
+   "n": 1,
+   "title": "Just Like Paradise"
+  },
+  {
+   "n": 2,
+   "title": "Paradise Lost"
+  },
+  {
+   "n": 3,
+   "title": "Tits Ass Drug Money"
+  },
+  {
+   "n": 4,
+   "title": "Vice City, Baby"
+  },
+  {
+   "n": 5,
+   "title": "Top of the World, Ma"
+  }
+ ],
+ "missions": [
+  {
+   "id": "m1",
+   "ch": 1,
+   "n": "Prologue",
+   "src": 2
+  },
+  {
+   "id": "m2",
+   "ch": 1,
+   "n": "Gone Fishing",
+   "src": 2
+  },
+  {
+   "id": "m3",
+   "ch": 1,
+   "n": "Gear Up",
+   "src": 2
+  },
+  {
+   "id": "m4",
+   "ch": 1,
+   "n": "Just A Scratch",
+   "src": 2
+  },
+  {
+   "id": "m5",
+   "ch": 1,
+   "n": "Lab Fees",
+   "src": 2
+  },
+  {
+   "id": "m6",
+   "ch": 1,
+   "n": "Unwanted Attention",
+   "src": 2
+  },
+  {
+   "id": "m7",
+   "ch": 1,
+   "n": "Pipework",
+   "src": 2
+  },
+  {
+   "id": "m8",
+   "ch": 1,
+   "n": "Hey Arnold!",
+   "src": 2
+  },
+  {
+   "id": "m9",
+   "ch": 1,
+   "n": "Island Dreams",
+   "src": 2
+  },
+  {
+   "id": "m10",
+   "ch": 1,
+   "n": "Feng Shui",
+   "src": 2
+  },
+  {
+   "id": "m11",
+   "ch": 1,
+   "n": "Coming Home",
+   "src": 2
+  },
+  {
+   "id": "m12",
+   "ch": 1,
+   "n": "Buck Me",
+   "src": 2
+  },
+  {
+   "id": "m13",
+   "ch": 1,
+   "n": "Clean Up After Donnie",
+   "src": 2
+  },
+  {
+   "id": "m14",
+   "ch": 1,
+   "n": "Down to Earth",
+   "src": 2
+  },
+  {
+   "id": "m15",
+   "ch": 1,
+   "n": "Clear Skies",
+   "src": 2
+  },
+  {
+   "id": "m16",
+   "ch": 1,
+   "n": "Day Release",
+   "src": 2
+  },
+  {
+   "id": "m17",
+   "ch": 1,
+   "n": "Swamped",
+   "src": 2
+  },
+  {
+   "id": "m18",
+   "ch": 1,
+   "n": "Don Gone",
+   "src": 2
+  },
+  {
+   "id": "m19",
+   "ch": 1,
+   "n": "Recalibration",
+   "src": 2
+  },
+  {
+   "id": "m20",
+   "ch": 1,
+   "n": "Tourist Trap",
+   "src": 2
+  },
+  {
+   "id": "m21",
+   "ch": 1,
+   "n": "Home Sweet Home",
+   "src": 2
+  },
+  {
+   "id": "m22",
+   "ch": 1,
+   "n": "Discharge Time",
+   "src": 2
+  },
+  {
+   "id": "m23",
+   "ch": 2,
+   "n": "What's in the Bag?",
+   "src": 2
+  },
+  {
+   "id": "m24",
+   "ch": 2,
+   "n": "Ambulance Chaser",
+   "src": 2
+  },
+  {
+   "id": "m25",
+   "ch": 2,
+   "n": "Just Moved In",
+   "src": 2
+  },
+  {
+   "id": "m26",
+   "ch": 2,
+   "n": "Girls' Trip",
+   "src": 2
+  },
+  {
+   "id": "m27",
+   "ch": 2,
+   "n": "Moses",
+   "src": 2
+  },
+  {
+   "id": "m28",
+   "ch": 2,
+   "n": "Daily Driver",
+   "src": 2
+  },
+  {
+   "id": "m29",
+   "ch": 2,
+   "n": "Slam Dunk",
+   "src": 2
+  },
+  {
+   "id": "m30",
+   "ch": 2,
+   "n": "Breakfast Run",
+   "src": 2
+  },
+  {
+   "id": "m31",
+   "ch": 2,
+   "n": "Coffee Break",
+   "src": 2
+  },
+  {
+   "id": "m32",
+   "ch": 2,
+   "n": "Afternoon Delight",
+   "src": 2
+  },
+  {
+   "id": "m33",
+   "ch": 2,
+   "n": "Checking Out",
+   "src": 2
+  },
+  {
+   "id": "m34",
+   "ch": 3,
+   "n": "Welcome to Vice City",
+   "src": 2
+  },
+  {
+   "id": "m35",
+   "ch": 3,
+   "n": "Dealer's Choice",
+   "src": 2
+  },
+  {
+   "id": "m36",
+   "ch": 3,
+   "n": "Meet the Heders",
+   "src": 2
+  },
+  {
+   "id": "m37",
+   "ch": 3,
+   "n": "Dubious Provenance",
+   "src": 2
+  },
+  {
+   "id": "m38",
+   "ch": 3,
+   "n": "Mami Knows Best",
+   "src": 2
+  },
+  {
+   "id": "m39",
+   "ch": 3,
+   "n": "South Leonida Real Estate",
+   "src": 2
+  },
+  {
+   "id": "m40",
+   "ch": 3,
+   "n": "Tyrone",
+   "src": 2
+  },
+  {
+   "id": "m41",
+   "ch": 3,
+   "n": "Here, Kitty Kitty",
+   "src": 2
+  },
+  {
+   "id": "m42",
+   "ch": 3,
+   "n": "Car Services",
+   "src": 2
+  },
+  {
+   "id": "m43",
+   "ch": 3,
+   "n": "Top Billing",
+   "src": 2
+  },
+  {
+   "id": "m44",
+   "ch": 3,
+   "n": "Boobie Time",
+   "src": 2
+  },
+  {
+   "id": "m45",
+   "ch": 3,
+   "n": "First Impressions",
+   "src": 2
+  },
+  {
+   "id": "m46",
+   "ch": 3,
+   "n": "Caught Slipping",
+   "src": 2
+  },
+  {
+   "id": "m47",
+   "ch": 3,
+   "n": "Crosstown Traffic",
+   "src": 2
+  },
+  {
+   "id": "m48",
+   "ch": 3,
+   "n": "Credit Check",
+   "src": 2
+  },
+  {
+   "id": "m49",
+   "ch": 3,
+   "n": "Steal the Zorruso for Randy",
+   "src": 2
+  },
+  {
+   "id": "m50",
+   "ch": 3,
+   "n": "Sinfrontera National Bank",
+   "src": 2
+  },
+  {
+   "id": "m51",
+   "ch": 3,
+   "n": "Security Expert",
+   "src": 2
+  },
+  {
+   "id": "m52",
+   "ch": 3,
+   "n": "Ride or Die",
+   "src": 2
+  },
+  {
+   "id": "m53",
+   "ch": 3,
+   "n": "Company Property",
+   "src": 2
+  },
+  {
+   "id": "m54",
+   "ch": 3,
+   "n": "The Missing Link",
+   "src": 2
+  },
+  {
+   "id": "m55",
+   "ch": 3,
+   "n": "Safe Word",
+   "src": 2
+  },
+  {
+   "id": "m56",
+   "ch": 3,
+   "n": "Cooties",
+   "src": 2
+  },
+  {
+   "id": "m57",
+   "ch": 3,
+   "n": "Bricked Up",
+   "src": 2
+  },
+  {
+   "id": "m58",
+   "ch": 3,
+   "n": "Hidden Charges",
+   "src": 2
+  },
+  {
+   "id": "m59",
+   "ch": 3,
+   "n": "The Cartel Heist",
+   "src": 2
+  },
+  {
+   "id": "m60",
+   "ch": 4,
+   "n": "Ocean Beach",
+   "src": 2
+  },
+  {
+   "id": "m61",
+   "ch": 4,
+   "n": "Another Life",
+   "src": 2
+  },
+  {
+   "id": "m62",
+   "ch": 4,
+   "n": "Company Cars",
+   "src": 2
+  },
+  {
+   "id": "m63",
+   "ch": 4,
+   "n": "Lawyer Up",
+   "src": 2
+  },
+  {
+   "id": "m64",
+   "ch": 4,
+   "n": "Party Hard",
+   "src": 2
+  },
+  {
+   "id": "m65",
+   "ch": 4,
+   "n": "Heavy Lifting",
+   "src": 2
+  },
+  {
+   "id": "m66",
+   "ch": 4,
+   "n": "Photo/Shoot",
+   "src": 2
+  },
+  {
+   "id": "m67",
+   "ch": 4,
+   "n": "Making Gainz",
+   "src": 2
+  },
+  {
+   "id": "m68",
+   "ch": 4,
+   "n": "Watch It",
+   "src": 2
+  },
+  {
+   "id": "m69",
+   "ch": 4,
+   "n": "Cash Injections",
+   "src": 2
+  },
+  {
+   "id": "m70",
+   "ch": 4,
+   "n": "Amateur Hour",
+   "src": 2
+  },
+  {
+   "id": "m71",
+   "ch": 4,
+   "n": "Dirty Work",
+   "src": 2
+  },
+  {
+   "id": "m72",
+   "ch": 4,
+   "n": "Too Much Baggage",
+   "src": 2
+  },
+  {
+   "id": "m73",
+   "ch": 4,
+   "n": "Adventures in Babysitting",
+   "src": 2
+  },
+  {
+   "id": "m74",
+   "ch": 4,
+   "n": "Fresh Evidence",
+   "src": 2
+  },
+  {
+   "id": "m75",
+   "ch": 4,
+   "n": "Power Play",
+   "src": 2
+  },
+  {
+   "id": "m76",
+   "ch": 4,
+   "n": "Child's Play",
+   "src": 2
+  },
+  {
+   "id": "m77",
+   "ch": 4,
+   "n": "Headliners",
+   "src": 2
+  },
+  {
+   "id": "m78",
+   "ch": 4,
+   "n": "Close Surveillance",
+   "src": 2
+  },
+  {
+   "id": "m79",
+   "ch": 4,
+   "n": "Delivery Method",
+   "src": 2
+  },
+  {
+   "id": "m80",
+   "ch": 4,
+   "n": "Team Building",
+   "src": 2
+  },
+  {
+   "id": "m81",
+   "ch": 4,
+   "n": "Fully Catered",
+   "src": 2
+  },
+  {
+   "id": "m82",
+   "ch": 4,
+   "n": "VCIA Takedown",
+   "src": 2
+  },
+  {
+   "id": "m83",
+   "ch": 4,
+   "n": "Sunset",
+   "src": 2
+  },
+  {
+   "id": "m84",
+   "ch": 4,
+   "n": "Starting From Zero",
+   "src": 1
+  },
+  {
+   "id": "m85",
+   "ch": 5,
+   "n": "Bird in the Hand",
+   "src": 2
+  },
+  {
+   "id": "m86",
+   "ch": 5,
+   "n": "Taking Liberties",
+   "src": 2
+  },
+  {
+   "id": "m87",
+   "ch": 5,
+   "n": "VC Baby",
+   "src": 2
+  },
+  {
+   "id": "m88",
+   "ch": 5,
+   "n": "Doggie Bag",
+   "src": 2
+  },
+  {
+   "id": "m89",
+   "ch": 5,
+   "n": "Operation Savage Glory",
+   "src": 2
+  },
+  {
+   "id": "m90",
+   "ch": 5,
+   "n": "Protective Custody",
+   "src": 2
+  },
+  {
+   "id": "m91",
+   "ch": 5,
+   "n": "The End of the Road",
+   "src": 1
+  }
+ ],
+ "collectibles": [
+  {
+   "id": "cards",
+   "name": "Collectible card sets",
+   "total": 18,
+   "src": 2
+  },
+  {
+   "id": "underwater",
+   "name": "Underwater discoveries",
+   "total": 33,
+   "src": 2
+  },
+  {
+   "id": "mags",
+   "name": "Magazines, books and comics",
+   "total": 27,
+   "src": 2
+  },
+  {
+   "id": "bookswap",
+   "name": "Book Swaps",
+   "total": 7,
+   "src": 1
+  },
+  {
+   "id": "waink",
+   "name": "WAiNK scans",
+   "total": 108,
+   "src": 0,
+   "alt": "One guide counts 108 locations, another 89."
+  },
+  {
+   "id": "meditation",
+   "name": "Meditations",
+   "total": 18,
+   "src": 1
+  },
+  {
+   "id": "flamingos",
+   "name": "Cocaine flamingos",
+   "total": 125,
+   "src": 1
+  },
+  {
+   "id": "watches",
+   "name": "Luxury watches",
+   "total": 34,
+   "src": 1
+  },
+  {
+   "id": "girlypop",
+   "name": "Girlypop vehicles",
+   "total": 16,
+   "src": 1
+  }
+ ]
+}

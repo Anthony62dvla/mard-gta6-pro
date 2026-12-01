@@ -86,6 +86,18 @@ CREATE TABLE IF NOT EXISTS consents (
 );
 `);
 
+// Add newer progress columns to databases created before they existed.
+{
+  const cols = db.prepare('PRAGMA table_info(progress)').all().map((c) => c.name);
+  if (!cols.includes('missions')) db.exec("ALTER TABLE progress ADD COLUMN missions TEXT NOT NULL DEFAULT '[]'");
+  if (!cols.includes('collect')) db.exec("ALTER TABLE progress ADD COLUMN collect TEXT NOT NULL DEFAULT '{}'");
+}
+
+// Pro content: mission list and collectibles. Served only to Pro accounts.
+const GAME = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'game.json'), 'utf8'));
+const MISSION_IDS = new Set(GAME.missions.map((m) => m.id));
+const COLLECT_MAX = Object.fromEntries(GAME.collectibles.map((c) => [c.id, c.total]));
+
 const now = () => new Date().toISOString();
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -187,6 +199,20 @@ function readCredentials(body) {
   if (password.length < 8) return { error: 'Your password needs at least 8 characters.' };
   if (password.length > 200) return { error: 'That password is too long.' };
   return { email, password };
+}
+function cleanMissions(list) {
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list)) return null;
+  return [...new Set(list.filter((id) => typeof id === 'string' && MISSION_IDS.has(id)))];
+}
+function cleanCollect(obj) {
+  if (obj === undefined) return undefined;
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (Object.prototype.hasOwnProperty.call(COLLECT_MAX, k) && Number.isInteger(v) && v > 0) out[k] = Math.min(v, COLLECT_MAX[k]);
+  }
+  return out;
 }
 function cleanIds(list) {
   if (!Array.isArray(list)) return null;
@@ -321,17 +347,30 @@ app.post('/api/logout', sameOrigin, (req, res) => {
 });
 
 app.get('/api/progress', needUser, needPro, (req, res) => {
-  const row = db.prepare('SELECT un, fav, updated FROM progress WHERE user_id = ?').get(req.user.id);
-  res.json(row ? { un: JSON.parse(row.un), fav: JSON.parse(row.fav), updated: row.updated } : { un: [], fav: [], updated: null });
+  const row = db.prepare('SELECT un, fav, missions, collect, updated FROM progress WHERE user_id = ?').get(req.user.id);
+  res.json(row
+    ? { un: JSON.parse(row.un), fav: JSON.parse(row.fav), missions: JSON.parse(row.missions), collect: JSON.parse(row.collect), updated: row.updated }
+    : { un: [], fav: [], missions: [], collect: {}, updated: null });
+});
+
+app.get('/api/game', needUser, needPro, (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.json(GAME);
 });
 
 app.put('/api/progress', sameOrigin, needUser, needPro, (req, res) => {
   const un = cleanIds(req.body && req.body.un);
   const fav = cleanIds(req.body && req.body.fav);
-  if (!un || !fav) return res.status(400).json({ error: 'Progress data was not valid.' });
+  const missions = cleanMissions(req.body && req.body.missions);
+  const collect = cleanCollect(req.body && req.body.collect);
+  if (!un || !fav || missions === null || collect === null) return res.status(400).json({ error: 'Progress data was not valid.' });
   const t = now();
-  db.prepare(`INSERT INTO progress (user_id, un, fav, updated) VALUES (?, ?, ?, ?)
-    ON CONFLICT(user_id) DO UPDATE SET un = excluded.un, fav = excluded.fav, updated = excluded.updated`).run(req.user.id, JSON.stringify(un), JSON.stringify(fav), t);
+  const old = db.prepare('SELECT missions, collect FROM progress WHERE user_id = ?').get(req.user.id);
+  const m = JSON.stringify(missions !== undefined ? missions : old ? JSON.parse(old.missions) : []);
+  const c = JSON.stringify(collect !== undefined ? collect : old ? JSON.parse(old.collect) : {});
+  db.prepare(`INSERT INTO progress (user_id, un, fav, missions, collect, updated) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET un = excluded.un, fav = excluded.fav, missions = excluded.missions, collect = excluded.collect, updated = excluded.updated`)
+    .run(req.user.id, JSON.stringify(un), JSON.stringify(fav), m, c, t);
   res.json({ ok: true, updated: t });
 });
 
